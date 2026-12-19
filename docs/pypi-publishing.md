@@ -1,41 +1,16 @@
-# PyPI Publishing Runbook
+# PyPI distribution and release checks
 
-## Prerequisites
+Ousia publishes [`ousia-aletheia`](https://pypi.org/project/ousia-aletheia/). The Python import and command are `aletheia`; that unprefixed name on PyPI is an unrelated project.
 
-1. Create a PyPI account at https://pypi.org
-2. In account settings, create an API token with `project:write` scope for `aletheia`.
-3. Store the token securely. Never commit it to source or logs.
+Use [the release guide](../RELEASE.md) to prepare a release. Before uploading a wheel, check that its metadata names `ousia-aletheia` and that its version matches the intended release.
 
-## Build
+## Verify the published package
 
-```bash
-bash scripts/build-release.sh
-```
-
-This produces `dist/aletheia-0.1.0a0-py3-none-any.whl` and verifies install + entrypoint in a fresh venv.
-
-## Upload (twine)
+In a fresh virtual environment:
 
 ```bash
-python3 -m pip install twine
-python3 -m twine upload dist/*
-```
-
-Enter the API token when prompted.
-
-## Verification
-
-```bash
-python3 -m pip install aletheia==0.1.0a0
+python3 -m pip install ousia-aletheia
 aletheia --help
 ```
 
-## Rollback
-
-If a bad release is published, yank the file on PyPI and release a new patch version (`0.1.0a1`).
-
-## Notes
-
-- AGPL-3.0 license is declared in pyproject.toml.
-- Wheel is platform-independent (`py3-none-any`).
-- Optional extras: `aletheia[server]`, `aletheia[local-embedding]`.
+Pin the version when verifying a particular release. See [Models](../README.md#models) for the optional local retrieval dependencies.

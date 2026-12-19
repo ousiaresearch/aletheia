@@ -9,16 +9,15 @@ profile. Recall is scoped first, ranked second, and explained in a receipt namin
 consulted and the ids selected. Deletions cascade, corrections preserve lineage, and nothing
 retrieved is ever injected whole.
 
-One repository, one name: this is both the substrate (the `aletheia` package) and the Hermes
-plugin that register it as an external memory provider.
+This repository contains both the Python library and the Hermes memory provider.
+The PyPI distribution is [`ousia-aletheia`](https://pypi.org/project/ousia-aletheia/).
+The Python import, CLI, and Hermes plugin are all named `aletheia`.
 
 ## Status
 
-2.0.0. The substrate, scope engine, ingestion, retrieval, reasoning loop, HTTP server and the Hermes
-memory provider are implemented and reviewed through phase 14. The major version marks the rename
-from Weft to Aletheia: distribution, import path, CLI, environment variables, tool names and default
-store path all changed together, and an existing store is moved into place on first run rather than
-abandoned. `scripts/test.sh` runs the current suite: 1051 checks. AGPL-3.0.
+The 2.x line brings the former Weft library and Hermes provider together as Aletheia.
+See [GitHub Releases](https://github.com/ousiaresearch/aletheia/releases) for version notes.
+Existing Weft stores are handled on first run; see [Upgrading from Weft](#upgrading-from-weft).
 
 ## Install
 
@@ -30,8 +29,9 @@ hermes plugins enable aletheia                      # then opt in
 hermes config set memory.provider aletheia
 ```
 
-Admission to the Hermes plugin catalog is a separate, human-reviewed PR; until that lands, install by
-`owner/repo` as above or pin a commit with `--ref <sha>`.
+The [Hermes catalog entry](https://github.com/NousResearch/hermes-agent/blob/main/plugin-catalog/aletheia.yaml)
+has its own pinned version, which may differ from the Python release. The commands above install by
+repository. To select an exact commit, use `--ref <sha>`.
 
 ### As a Python package
 
@@ -39,13 +39,10 @@ Admission to the Hermes plugin catalog is a separate, human-reviewed PR; until t
 pip install ousia-aletheia
 ```
 
-The import name is `aletheia`; the distribution is `ousia-aletheia` because `aletheia` and
-`aletheia-memory` both belong to other people on PyPI. `pip install aletheia` would install
-someone else's package, so don't.
+The `aletheia` and `aletheia-memory` names on PyPI are unrelated projects.
 
-The provider needs the embedder and the cross-encoder reranker on disk; `aletheia models fetch`
-(`python -m aletheia.cli models fetch`) pulls them. A missing model is reported, never papered over
-with a keyword fallback.
+The provider needs a local embedder and cross-encoder reranker. Follow [Models](#models) to set
+them up. Aletheia reports missing models rather than falling back to keyword-only search.
 
 ### From source
 
@@ -75,27 +72,15 @@ never deleted.
 - Recall is data, not instructions. Retrieved text cannot authorize writes or alter scope.
 - Scope is deterministic and deny-by-default. Identity grants nothing.
 
-## Install
+## Memory, state, and conversation
 
-### From PyPI (alpha)
+| If you want to… | Start with |
+| --- | --- |
+| Recall earlier material and see which records were used | [Aletheia](#install), the scoped memory provider |
+| Track an agent's current energy, fatigue, and attention | [Biomimetic Brain](https://github.com/ousiaresearch/biomimetic-brain), which writes those readings to `brain-state.json` |
+| Bring those readings and relevant excerpts from a local record into a reply | [Return Line](https://github.com/ousiaresearch/return-line), which adds context to the current turn and logs the exchange |
 
-```bash
-pip install aletheia==0.1.0a0
-```
-
-### From source
-
-```bash
-git clone https://github.com/ousiaresearch/aletheia.git
-cd aletheia
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[server]"
-```
-
-Python >= 3.11 required. The `server` extra installs the HTTP server only; it does not install
-sentence-transformers or any embedder. The default local embedder (an MLX BGE-M3 snapshot,
-`local-embedding` extra) runs on darwin/arm64 only.
+Brain and Return Line are companions. Return Line has its own record lookup; it does not require the Aletheia provider. Each project has its own install instructions.
 
 ## Optional external LLM features (explicit opt-in)
 
@@ -161,7 +146,7 @@ In the **same Python environment as Hermes**, install Aletheia's model dependenc
 the models while online (review the model cards and licences before downloading):
 
 ```bash
-python -m pip install 'aletheia[local-embedding,local-recall]'
+python -m pip install 'ousia-aletheia[local-embedding,local-recall]'
 python -c "from huggingface_hub import snapshot_download; snapshot_download('mlx-community/bge-m3-mlx-4bit'); snapshot_download('cross-encoder/ms-marco-MiniLM-L-6-v2')"
 ```
 
